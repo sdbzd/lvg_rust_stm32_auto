@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug STM32 (probe-rs)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "external",
+      "executable": "${workspaceFolder}/target/thumbv7m-none-eabi/debug/stm32_lvgl_project",
+      "device": "STM32F103ZE",
+      "gdbTarget": "localhost:3333",
+      "runToEntryPoint": "main",
+      "postAttachCommands": [
+        "set remote hardware-watchpoint-limit 2"
+      ],
+      "preLaunchTask": "cargo-build"
+    },
+    {
+      "name": "Debug STM32 (probe-rs direct)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "probe-rs",
+      "executable": "${workspaceFolder}/target/thumbv7m-none-eabi/debug/stm32_lvgl_project",
+      "chip": "STM32F103ZE",
+      "runToEntryPoint": "main"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Build + Debug",
+      "configurations": [
+        "Debug STM32 (probe-rs)"
+      ],
+      "presentation": {
+        "hidden": false
+      }
+    }
+  ]
+}

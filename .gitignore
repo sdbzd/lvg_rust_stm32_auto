@@ -1,0 +1,11 @@
+target/
+**/target/
+*.bin
+*.lib
+**/target/
+
+**/sim_output/
+*.lock
+*.log
+**/vendor/*
+*.o

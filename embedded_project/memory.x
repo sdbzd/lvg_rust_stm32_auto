@@ -1,0 +1,8 @@
+/* STM32F103ZE 内存布局 */
+/* 根据实际芯片型号修改此文件 */
+
+MEMORY
+{
+  FLASH : ORIGIN = 0x08000000, LENGTH = 512K
+  RAM : ORIGIN = 0x20000000, LENGTH = 64K
+}

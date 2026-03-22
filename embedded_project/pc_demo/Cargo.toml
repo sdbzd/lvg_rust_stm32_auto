@@ -1,0 +1,15 @@
+[package]
+name = "pc_demo"
+version = "0.1.0"
+edition = "2021"
+description = "E-Bike Demo PC Simulator"
+
+[dependencies]
+minifb = "0.27"
+
+[build-dependencies]
+cc = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true

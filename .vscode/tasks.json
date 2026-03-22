@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "cargo-build",
+      "type": "shell",
+      "command": "cargo build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$rustc"],
+      "detail": "编译 Rust 项目"
+    },
+    {
+      "label": "cargo-build-release",
+      "type": "shell",
+      "command": "cargo build --release",
+      "problemMatcher": ["$rustc"],
+      "detail": "编译 Rust 项目 (Release)"
+    },
+    {
+      "label": "cargo-clean",
+      "type": "shell",
+      "command": "cargo clean",
+      "problemMatcher": [],
+      "detail": "清理编译产物"
+    },
+    {
+      "label": "cargo-flash",
+      "type": "shell",
+      "command": "probe-rs run --chip STM32F103ZE ${workspaceFolder}/target/thumbv7m-none-eabi/release/stm32_lvgl_project",
+      "group": "test",
+      "problemMatcher": [],
+      "detail": "烧录到芯片"
+    },
+    {
+      "label": "cargo-watch",
+      "type": "shell",
+      "command": "cargo watch -x build",
+      "problemMatcher": ["$rustc-watch"],
+      "detail": "监听代码变化并自动编译",
+      "isBackground": true
+    },
+    {
+      "label": "flash-script",
+      "type": "shell",
+      "command": "${workspaceFolder}/scripts/flash.bat",
+      "group": "test",
+      "problemMatcher": [],
+      "detail": "运行烧录脚本"
+    }
+  ]
+}

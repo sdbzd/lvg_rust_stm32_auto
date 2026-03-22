@@ -1,0 +1,39 @@
+[build]
+target = "thumbv7m-none-eabi"
+
+# 嵌入式目标配置
+[target.thumbv7m-none-eabi]
+runner = "probe-rs run"
+rustflags = [
+  "-C", "link-arg=--nmagic",
+  "-C", "link-arg=-Tlink.x",
+]
+
+[target.thumbv7em-none-eabi]
+rustflags = [
+  "-C", "link-arg=--nmagic",
+  "-C", "link-arg=-Tlink.x",
+]
+
+[target.thumbv7em-none-eabihf]
+rustflags = [
+  "-C", "link-arg=--nmagic",
+  "-C", "link-arg=-Tlink.x",
+]
+
+# PC 目标配置（用于 PC Demo）
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+  "-l", "advapi32",
+]
+
+# GNU 工具链配置（使用指定的 MinGW GCC）
+[target.x86_64-pc-windows-gnu]
+linker = "D:\\mingw-w64\\x86_64-8.1.0-posix-seh-rt_v6-rev0\\mingw64\\bin\\gcc.exe"
+ar = "D:\\mingw-w64\\x86_64-8.1.0-posix-seh-rt_v6-rev0\\mingw64\\bin\\ar.exe"
+
+[target.x86_64-unknown-linux-gnu]
+rustflags = []
+
+[target.x86_64-apple-darwin]
+rustflags = []

@@ -1,0 +1,72 @@
+[package]
+name = "stm32_lvgl_project"
+version = "0.1.0"
+edition = "2021"
+description = "STM32 LVGL E-Bike Demo Project"
+
+# 二进制目标
+[[bin]]
+name = "stm32_lvgl_project"
+path = "src/main.rs"
+required-features = ["use-hardware"]
+
+# PC Demo 二进制目标（SDL2 简化版 - 无需 LVGL C 编译）
+[[bin]]
+name = "sdl_simple_demo"
+path = "src/sdl_simple_demo.rs"
+required-features = ["sdl-simple-demo"]
+
+# LVGL Music Demo 二进制目标
+[[bin]]
+name = "lvgl_music_demo"
+path = "src/lvgl_music_demo.rs"
+required-features = ["lvgl-music"]
+
+[dependencies]
+cortex-m = "0.7"
+cortex-m-rt = "0.7"
+panic-halt = "0.2"
+bare-metal = "0.2"
+volatile-register = "0.2"
+
+# SDL2 依赖（仅当启用 sdl-demo 特性时）
+# 注意：sdl-demo 和 pc-demo 特性互斥，不能同时启用
+# 使用 bundled 和 static-link 特性自动下载和静态链接 SDL2 源码
+[dependencies.sdl2]
+version = "0.37"
+optional = true
+features = ["bundled", "static-link"]
+
+[dependencies.sdl2-sys]
+version = "0.37"
+optional = true
+
+[build-dependencies]
+cc = "1.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+debug = true
+panic = "abort"
+
+[profile.dev]
+opt-level = "s"
+debug = true
+panic = "abort"
+
+# 功能特性
+[features]
+default = []
+sim = []
+# 启用硬件支持（需要 STM32 HAL 库或标准库）
+use-hardware = []
+# SDL2 简化版（无需 LVGL C 编译）
+sdl-simple-demo = ["sdl2"]
+# LVGL Music Demo（需要编译 LVGL C 代码）
+lvgl-music = ["sdl2"]
+
+# 允许在 PC 上运行测试（非嵌入式目标）
+[target.'cfg(not(target_os = "none"))'.dependencies.cortex-m]
+version = "0.7"
+features = ["std"]
