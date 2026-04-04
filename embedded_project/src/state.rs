@@ -6,35 +6,32 @@
 //! - AI 逻辑（预留）
 //! - 数据处理
 
-/// 系统状态结构
+/// 系统状态结构（eBike）
 #[derive(Debug, Clone, Copy)]
 pub struct UiState {
-    /// 温度值
+    /// 速度 (km/h)
+    pub speed: i32,
+    /// 电量百分比 (0-100)
+    pub battery: i32,
+    /// 档位 (1-3)
+    pub gear: i32,
+    /// 行程 (km)
+    pub trip_km: f32,
+    /// 总里程 (km)
+    pub odo_km: f32,
+    /// 温度 (°C)
     pub temperature: i32,
-    /// 运行状态
-    pub is_running: bool,
-    /// 进度值 (0-100)
-    pub progress: i32,
-    /// 系统模式
-    pub mode: SystemMode,
-}
-
-/// 系统模式枚举
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum SystemMode {
-    Idle,
-    Running,
-    Paused,
-    Error,
 }
 
 impl Default for UiState {
     fn default() -> Self {
         Self {
+            speed: 0,
+            battery: 100,
+            gear: 1,
+            trip_km: 0.0,
+            odo_km: 0.0,
             temperature: 25,
-            is_running: false,
-            progress: 0,
-            mode: SystemMode::Idle,
         }
     }
 }
@@ -61,10 +58,12 @@ impl System {
     pub const fn new() -> Self {
         Self {
             state: UiState {
+                speed: 0,
+                battery: 100,
+                gear: 1,
+                trip_km: 0.0,
+                odo_km: 0.0,
                 temperature: 25,
-                is_running: false,
-                progress: 0,
-                mode: SystemMode::Idle,
             },
         }
     }
@@ -74,38 +73,34 @@ impl System {
         self.state
     }
 
-    /// 更新温度
+    pub fn set_speed(&mut self, speed: i32) {
+        self.state.speed = speed.clamp(0, 99);
+    }
+
+    pub fn set_battery(&mut self, percent: i32) {
+        self.state.battery = percent.clamp(0, 100);
+    }
+
+    pub fn set_gear(&mut self, gear: i32) {
+        self.state.gear = gear.clamp(1, 3);
+    }
+
+    pub fn set_trip_km(&mut self, km: f32) {
+        self.state.trip_km = if km < 0.0 { 0.0 } else { km };
+    }
+
+    pub fn set_odo_km(&mut self, km: f32) {
+        self.state.odo_km = if km < 0.0 { 0.0 } else { km };
+    }
+
     pub fn set_temperature(&mut self, temp: i32) {
         self.state.temperature = temp;
     }
 
-    /// 更新运行状态
-    pub fn set_running(&mut self, running: bool) {
-        self.state.is_running = running;
-        self.state.mode = if running {
-            SystemMode::Running
-        } else {
-            SystemMode::Idle
-        };
-    }
-
-    /// 更新进度
-    pub fn set_progress(&mut self, value: i32) {
-        self.state.progress = value.clamp(0, 100);
-    }
-
-    /// 处理按钮点击事件
+    /// 按键事件（示例：切换档位）
     pub fn on_button_clicked(&mut self) {
-        // 业务逻辑：切换运行状态
-        self.state.is_running = !self.state.is_running;
-        self.state.mode = if self.state.is_running {
-            SystemMode::Running
-        } else {
-            SystemMode::Paused
-        };
-        
-        // 这里可以添加 AI 逻辑、数据处理等
-        // TODO: 集成 AI 决策逻辑
+        let next = if self.state.gear >= 3 { 1 } else { self.state.gear + 1 };
+        self.state.gear = next;
     }
 }
 
@@ -115,11 +110,15 @@ impl System {
 
 extern "C" {
     /// UI 初始化
-    fn ui_init();
-    
-    /// 状态驱动 UI 更新
-    fn ui_update_state(temperature: i32, is_running: i32, progress: i32);
-    
+    fn ui_system_init();
+
+    fn ui_update_speed(kmh: i32);
+    fn ui_update_battery(percent: i32);
+    fn ui_update_gear(gear: i32);
+    fn ui_update_trip(km: f32);
+    fn ui_update_odo(km: f32);
+    fn ui_update_temperature(temp: i32);
+
     /// UI 任务处理
     fn ui_task_handler() -> i32;
 }
@@ -140,11 +139,12 @@ pub fn update_ui_from_state() {
         let state = system.get_state();
 
         unsafe {
-            ui_update_state(
-                state.temperature,
-                if state.is_running { 1 } else { 0 },
-                state.progress,
-            );
+            ui_update_speed(state.speed);
+            ui_update_battery(state.battery);
+            ui_update_gear(state.gear);
+            ui_update_trip(state.trip_km);
+            ui_update_odo(state.odo_km);
+            ui_update_temperature(state.temperature);
         }
     });
 }
@@ -166,16 +166,19 @@ pub extern "C" fn rust_on_button_clicked() {
 /// 定时器回调（可选）
 #[no_mangle]
 pub extern "C" fn rust_on_timer_tick() {
-    // 周期性业务逻辑
+    // 周期性业务逻辑示例：速度/里程模拟
     cortex_m::interrupt::free(|cs| {
         let mut system = SYSTEM_STATE.borrow(cs).borrow_mut();
 
-        // 示例：运行时自动增加进度
-        if system.state.is_running {
-            system.state.progress += 1;
-            if system.state.progress > 100 {
-                system.state.progress = 0;
-            }
+        let speed = (system.state.speed + 1) % 100;
+        system.state.speed = speed;
+        system.state.trip_km += 0.05;
+        system.state.odo_km += 0.05;
+        if system.state.trip_km > 999.9 {
+            system.state.trip_km = 0.0;
+        }
+        if system.state.odo_km > 9999.9 {
+            system.state.odo_km = 0.0;
         }
     });
 
@@ -188,9 +191,12 @@ pub extern "C" fn rust_on_timer_tick() {
 pub fn system_init() {
     cortex_m::interrupt::free(|cs| {
         let mut system = SYSTEM_STATE.borrow(cs).borrow_mut();
-        // 初始化逻辑
+        system.set_speed(0);
+        system.set_battery(100);
+        system.set_gear(1);
+        system.set_trip_km(0.0);
+        system.set_odo_km(0.0);
         system.set_temperature(25);
-        system.set_progress(0);
     });
 }
 
@@ -212,11 +218,12 @@ pub fn update_ui_from_state() {
     unsafe {
         if let Some(ref system) = SYSTEM_STATE {
             let state = system.get_state();
-            ui_update_state(
-                state.temperature,
-                if state.is_running { 1 } else { 0 },
-                state.progress,
-            );
+            ui_update_speed(state.speed);
+            ui_update_battery(state.battery);
+            ui_update_gear(state.gear);
+            ui_update_trip(state.trip_km);
+            ui_update_odo(state.odo_km);
+            ui_update_temperature(state.temperature);
         }
     }
 }
@@ -239,12 +246,15 @@ pub extern "C" fn rust_on_button_clicked() {
 pub extern "C" fn rust_on_timer_tick() {
     unsafe {
         if let Some(ref mut system) = SYSTEM_STATE {
-            // 示例：运行时自动增加进度
-            if system.state.is_running {
-                system.state.progress += 1;
-                if system.state.progress > 100 {
-                    system.state.progress = 0;
-                }
+            let speed = (system.state.speed + 1) % 100;
+            system.state.speed = speed;
+            system.state.trip_km += 0.05;
+            system.state.odo_km += 0.05;
+            if system.state.trip_km > 999.9 {
+                system.state.trip_km = 0.0;
+            }
+            if system.state.odo_km > 9999.9 {
+                system.state.odo_km = 0.0;
             }
         }
     }
@@ -256,8 +266,12 @@ pub extern "C" fn rust_on_timer_tick() {
 pub fn system_init() {
     unsafe {
         let mut system = System::new();
+        system.set_speed(0);
+        system.set_battery(100);
+        system.set_gear(1);
+        system.set_trip_km(0.0);
+        system.set_odo_km(0.0);
         system.set_temperature(25);
-        system.set_progress(0);
         SYSTEM_STATE = Some(system);
     }
 }

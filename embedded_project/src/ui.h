@@ -33,42 +33,44 @@ extern "C" {
 void ui_system_init(void);
 
 /* ============================================
- * UI 更新接口（状态驱动）
+ * UI 更新接口（eBike 状态驱动）
  * ============================================ */
+
+/**
+ * @brief 更新速度显示
+ * @param kmh 速度值 (km/h)
+ */
+void ui_update_speed(int32_t kmh);
+
+/**
+ * @brief 更新电量显示
+ * @param percent 电量百分比 (0-100)
+ */
+void ui_update_battery(int32_t percent);
+
+/**
+ * @brief 更新档位显示
+ * @param gear 档位 (1-3)
+ */
+void ui_update_gear(int32_t gear);
+
+/**
+ * @brief 更新行程里程
+ * @param km 行程公里数
+ */
+void ui_update_trip(float km);
+
+/**
+ * @brief 更新总里程
+ * @param km 总公里数
+ */
+void ui_update_odo(float km);
 
 /**
  * @brief 更新温度显示
  * @param temperature 温度值
  */
 void ui_update_temperature(int32_t temperature);
-
-/**
- * @brief 更新运行状态
- * @param running 运行状态
- */
-void ui_update_running(bool running);
-
-/**
- * @brief 更新进度条
- * @param value 进度值 (0-100)
- */
-void ui_update_progress(int32_t value);
-
-/**
- * @brief 设置标签文本
- * @param text 文本内容
- */
-void ui_set_label_text(const char *text);
-
-/* ============================================
- * 事件绑定接口
- * ============================================ */
-
-/**
- * @brief 绑定 UI 事件到回调
- * @param btn 按钮对象
- */
-void ui_bind_events(lv_obj_t *btn);
 
 /* ============================================
  * LVGL 端口函数（需要在外部实现）
